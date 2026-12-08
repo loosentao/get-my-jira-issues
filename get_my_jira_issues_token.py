@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-列出 Jira 中当前登录用户名下的工单（已内置 Token，可双击直接运行）。
+列出 Jira 中当前登录用户名下的工单（需自行提供 Jira 地址与 Token，见 README / 使用说明）。
 
 交互（双击或在终端里运行后）：
     回车            刷新（重跑当前查询）
