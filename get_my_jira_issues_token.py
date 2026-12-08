@@ -56,7 +56,8 @@ from datetime import datetime
 from urllib import error, request
 from urllib.parse import quote, urlsplit
 
-DEFAULT_SERVER = "https://jira.hobot.cc:8443"
+# Jira 地址不再硬编码：优先环境变量 JIRA_SERVER，否则用 -s/--server 传入，例如 https://jira.example.com
+DEFAULT_SERVER = os.environ.get("JIRA_SERVER", "")
 DEFAULT_JQL = "assignee = currentUser() AND resolution = Unresolved ORDER BY updated DESC"
 EMBEDDED_TOKEN = "你的token"
 FIELDS = ["summary", "status", "priority", "issuetype", "project", "updated", "duedate", "attachment"]
@@ -100,6 +101,9 @@ def link(text, url):
 # ---------- Jira 客户端 ----------
 class JiraClient:
     def __init__(self, server, token=None, user=None, password=None, insecure=False):
+        if not server:
+            raise SystemExit(red("未指定 Jira 地址：请用 -s/--server 传入，或设置环境变量 JIRA_SERVER，"
+                                 "例如 https://jira.example.com"))
         self.server = server.rstrip("/")
         self.headers = {"Accept": "application/json", "Content-Type": "application/json",
                         "Accept-Encoding": "gzip"}
@@ -1027,7 +1031,8 @@ def parse_args():
         description="列出 Jira 中当前登录用户名下的工单",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="示例:\n  %(prog)s\n  %(prog)s --install-protocol\n  %(prog)s -q 'reporter = currentUser() AND created >= -30d'\n  %(prog)s -c my.csv --no-pause")
-    p.add_argument("-s", "--server", default=DEFAULT_SERVER, help=f"Jira 地址（默认 {DEFAULT_SERVER}）")
+    p.add_argument("-s", "--server", default=DEFAULT_SERVER,
+                   help="Jira 地址，必填，例如 https://jira.example.com；也可设环境变量 JIRA_SERVER")
     p.add_argument("-t", "--token", default=os.environ.get("JIRA_TOKEN") or EMBEDDED_TOKEN,
                    help="Personal Access Token（默认：环境变量 JIRA_TOKEN > 脚本内置 Token）")
     p.add_argument("-u", "--user", help="用户名（Basic 认证），密码用 -p 或交互输入")
